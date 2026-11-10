@@ -17,16 +17,19 @@ MonoBehaviour:
 
     #P...s#
 
-    #####.#
+    ##M##.#
 
     #####.#
 
     #####O#
 
     #######'
+  startFacing: 3
   trashLegend:
   - symbol: s
     item: {fileID: 11400000, guid: 4ca3d35bf6358cf49beda435146613ba, type: 2}
   binLegend:
   - symbol: O
     category: {fileID: 11400000, guid: 79cd848855e533448aade68418806eaf, type: 2}
+  obstacleSet: {fileID: 11400000, guid: fc38359c266ee5849b0599c642541945, type: 2}
+  environmentPrefab: {fileID: 0}

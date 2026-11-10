@@ -1,0 +1,124 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &3517239423351623545
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4667456296403685239}
+  - component: {fileID: 8843711079070683191}
+  - component: {fileID: 2706681511431325004}
+  - component: {fileID: 6557610291527130350}
+  - component: {fileID: 2656401733981216703}
+  - component: {fileID: 6305100486363172238}
+  m_Layer: 0
+  m_Name: LevelLoader
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4667456296403685239
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3517239423351623545}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8843711079070683191
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3517239423351623545}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b63839a5df4a0354fb50cb668b9e3b8a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  level: {fileID: 11400000, guid: a03144b93bb86fa4b9bccf65f58f7f9d, type: 2}
+  rules: {fileID: 11400000, guid: 20bca3ecd5a61e9448b413f75dba9289, type: 2}
+  cellSize: 1
+  floorPrefab: {fileID: 0}
+  wallPrefab: {fileID: 0}
+  binPrefab: {fileID: 0}
+  trashPrefab: {fileID: 0}
+  playerPrefab: {fileID: 4881938865782007958, guid: 9c4041e3d3eeab449b893ef4a066100b, type: 3}
+  drawPreview: 1
+  showPreviewLabel: 1
+--- !u!114 &2706681511431325004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3517239423351623545}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70c342b0743f0a147a391ea48253f0fe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  swipeThreshold: 0.04
+  useKeyboard: 1
+--- !u!114 &6557610291527130350
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3517239423351623545}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61317a09bb5fd9447a0997728dd8d94b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  loader: {fileID: 8843711079070683191}
+  input: {fileID: 2706681511431325004}
+  speed: 6
+  stopOnPickup: 0
+  startFacing: 3
+  turnSpeed: 0
+--- !u!114 &2656401733981216703
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3517239423351623545}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0e182dc047fad04bba830fb92fb645c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  playerController: {fileID: 6557610291527130350}
+  showDebugUI: 1
+--- !u!114 &6305100486363172238
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3517239423351623545}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c725c57b998ec8143b226dd3bf963b44, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  pack: {fileID: 11400000, guid: d8d31d8347bd1734b89ca6dde74ae6f6, type: 2}
+  loader: {fileID: 8843711079070683191}
+  playerController: {fileID: 6557610291527130350}
+  session: {fileID: 2656401733981216703}
+  advanceDelay: 1.5
+  showDebugUI: 1

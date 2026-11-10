@@ -4,7 +4,10 @@ using UnityEngine.InputSystem;
 
 // Pencatat jalannya satu sesi permainan: riwayat langkah, undo, reset,
 // jumlah langkah & kesalahan, kondisi menang, dan kartu fakta edukasi.
-[DefaultExecutionOrder(100)]
+//
+// [DefaultExecutionOrder] sudah TIDAK dipakai lagi. Urutan penyiapan kini diatur
+// secara eksplisit oleh LevelFlow lewat Init(), karena trik urutan otomatis patah
+// begitu papan dibangun ulang di tengah permainan.
 public class GameSession : MonoBehaviour
 {
     [SerializeField] private PlayerController playerController;
@@ -18,8 +21,15 @@ public class GameSession : MonoBehaviour
     private readonly Stack<GameSnapshot> history = new Stack<GameSnapshot>();
     private GameSnapshot initialState;
     private string lastMessage = "";
+    private bool levelPlayable;
+    private bool subscribed;
+    private bool initialized;
 
-    private void Start()
+    // Disiarkan saat level selesai. LevelFlow yang mendengarkannya untuk pindah level.
+    public event System.Action OnWon;
+
+    // Dipanggil LevelFlow setelah PlayerController.Init(), termasuk tiap pindah level.
+    public void Init()
     {
         if (playerController == null) playerController = FindFirstObjectByType<PlayerController>();
         if (playerController == null)
@@ -31,9 +41,26 @@ public class GameSession : MonoBehaviour
 
         initialState = playerController.Capture();
 
-        playerController.OnBeforeAction += RecordStep;
-        playerController.OnBinResult += HandleBinResult;
-        playerController.OnActionResolved += CheckWin;
+        // Level tanpa sampah berarti datanya rusak, bukan level yang sudah selesai.
+        levelPlayable = playerController.RemainingTrash > 0;
+
+        // Semua catatan level sebelumnya dibuang.
+        history.Clear();
+        Moves = 0;
+        Mistakes = 0;
+        IsWon = false;
+        lastMessage = "";
+
+        // Berlangganan sekali saja, walau Init dipanggil tiap pindah level.
+        if (!subscribed)
+        {
+            playerController.OnBeforeAction += RecordStep;
+            playerController.OnBinResult += HandleBinResult;
+            playerController.OnActionResolved += CheckWin;
+            subscribed = true;
+        }
+
+        initialized = true;
     }
 
     private void OnDestroy()
@@ -91,6 +118,7 @@ public class GameSession : MonoBehaviour
 
     private void CheckWin()
     {
+        if (!levelPlayable) return;   // level rusak: jangan pernah dinyatakan menang
         if (IsWon) return;
         if (playerController.HeldTrash != null) return;       // masih memegang sampah
         if (playerController.RemainingTrash > 0) return;      // masih ada sampah di papan
@@ -98,6 +126,7 @@ public class GameSession : MonoBehaviour
         IsWon = true;
         playerController.InputLocked = true;
         Debug.Log($"MENANG! Langkah: {Moves}, Kesalahan: {Mistakes}, Bintang: {Stars}");
+        OnWon?.Invoke();
     }
 
     // SEMENTARA: rumus bintang masih kasar, nanti disesuaikan per level.
@@ -107,6 +136,8 @@ public class GameSession : MonoBehaviour
 
     private void Update()
     {
+        if (!initialized) return;
+
         Keyboard k = Keyboard.current;
         if (k == null) return;
 
@@ -117,7 +148,9 @@ public class GameSession : MonoBehaviour
     // SEMENTARA: diganti UI asli nanti.
     private void OnGUI()
     {
-        if (!showDebugUI) return;
+        // Sebelum Init() dipanggil, papan belum ada. Menggambar di sini akan
+        // membanjiri Console dan menutupi pesan error yang sebenarnya.
+        if (!initialized || !showDebugUI) return;
 
         string held = playerController.HeldTrash != null
             ? playerController.HeldTrash.displayName

@@ -1,8 +1,8 @@
+using UnityEngine;
+
 // Arah di atas grid, sebagai pilihan siap pakai.
 // Gunanya supaya Inspector menampilkan daftar pilihan, bukan dua angka
 // yang artinya harus ditebak.
-using UnityEngine;
-
 public enum GridDirection
 {
     Up,      // grid +y, menjauhi kamera
@@ -42,10 +42,13 @@ public struct Cell
 {
     public TileType Type;
     public WasteCategoryData BinCategory; // hanya diisi kalau Type == Bin
+    public ObstacleSymbol Obstacle;       // hanya diisi kalau Type == Wall
 
-    public Cell(TileType type, WasteCategoryData binCategory = null)
+    public Cell(TileType type, WasteCategoryData binCategory = null,
+                ObstacleSymbol obstacle = null)
     {
         Type = type;
         BinCategory = binCategory;
+        Obstacle = obstacle;
     }
 }

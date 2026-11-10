@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c250f17c63d51348b75892b50f0af39, type: 3}
+  m_Name: Paket_Taiwan
+  m_EditorClassIdentifier: 
+  packName: Paket Level Taiwan
+  rules: {fileID: 11400000, guid: 20bca3ecd5a61e9448b413f75dba9289, type: 2}
+  levels:
+  - {fileID: 11400000, guid: a03144b93bb86fa4b9bccf65f58f7f9d, type: 2}
+  - {fileID: 11400000, guid: 95802e6ecd0ca52408108b0f5558dcb5, type: 2}

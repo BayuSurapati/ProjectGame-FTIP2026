@@ -1,8 +1,6 @@
-using JetBrains.Annotations;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-
 
 // Satu huruf kecil di layout = satu jenis sampah.
 [Serializable]
@@ -20,7 +18,6 @@ public class BinSymbol
     [Tooltip("Satu huruf. Kalau diisi lebih, hanya huruf pertama yang dipakai.")]
     public string symbol = "A";
     public WasteCategoryData category;
-
 }
 
 // Satu file aset = satu level.
@@ -30,9 +27,8 @@ public class LevelData : ScriptableObject
 {
     public string levelName = "Level Baru";
 
-    [Tooltip("# tembok | . lantai | spasi = kosong | P pemain\n" +
-             "Huruf BESAR = tong, huruf kecil = sampah:\n" +
-             "O/o organik, A/a anorganik, B/b B3")]
+    [Tooltip("# tembok | . lantai | spasi = kosong | P pemain (wajib tepat satu).\n" +
+             "Huruf lain diartikan lewat dua legenda di bawah.")]
     [TextArea(8, 20)]
     public string layout =
         "#######\n" +
@@ -42,34 +38,43 @@ public class LevelData : ScriptableObject
         "#O.A.B#\n" +
         "#######";
 
+    [Tooltip("Arah hadap karakter saat level ini dimulai. Down = menghadap kamera. " +
+             "Berguna sebagai petunjuk halus: hadapkan ke arah gerakan pertama yang benar.")]
+    public GridDirection startFacing = GridDirection.Down;
+
     [Header("Legenda")]
     public List<TrashSymbol> trashLegend = new List<TrashSymbol>();
     public List<BinSymbol> binLegend = new List<BinSymbol>();
 
+    [Tooltip("Kumpulan penghalang yang dipakai level ini. Satu aset bisa dipakai " +
+             "banyak level, jadi cukup diisi sekali per level.")]
+    public ObstacleSet obstacleSet;
+
+    [Header("Dekorasi")]
+    [Tooltip("Prefab dekorasi khusus level ini. Dimunculkan di posisi LevelLoader dan " +
+             "ikut dibersihkan saat level berganti. Boleh dikosongkan.")]
+    public GameObject environmentPrefab;
+
     // Unity tidak bisa menyimpan tipe char di Inspector, jadi simbol ditulis
     // sebagai string lalu diambil huruf pertamanya di sini.
-
     public WasteItemData FindTrash(char c)
     {
-        foreach (TrashSymbol ts in trashLegend)
-        {
-            if(ts != null && ts.item != null && !string.IsNullOrEmpty(ts.symbol) && ts.symbol[0] == c)
-            {
-                return ts.item;
-            }   
-        }
+        foreach (TrashSymbol t in trashLegend)
+            if (t != null && t.item != null && !string.IsNullOrEmpty(t.symbol) && t.symbol[0] == c)
+                return t.item;
+
         return null;
     }
 
+    public ObstacleSymbol FindObstacle(char c) =>
+        obstacleSet != null ? obstacleSet.Find(c) : null;
+
     public WasteCategoryData FindBin(char c)
     {
-        foreach (BinSymbol bs in binLegend)
-        {
-            if(bs != null && bs.category != null && !string.IsNullOrEmpty(bs.symbol) && bs.symbol[0] == c)
-            {
-                return bs.category;
-            }
-        }
+        foreach (BinSymbol b in binLegend)
+            if (b != null && b.category != null && !string.IsNullOrEmpty(b.symbol) && b.symbol[0] == c)
+                return b.category;
+
         return null;
     }
 }

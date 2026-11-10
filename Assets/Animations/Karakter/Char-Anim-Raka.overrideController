@@ -1,0 +1,15 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Char-Anim-Raka
+  m_Controller: {fileID: 9100000, guid: 7dc45ce0a820a0841b58009ada95ea82, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: -4112915158513658770, guid: 802f36773115cde4db6bef4aa55e7d73, type: 3}
+    m_OverrideClip: {fileID: -4112915158513658770, guid: 802f36773115cde4db6bef4aa55e7d73, type: 3}
+  - m_OriginalClip: {fileID: -6030878513435575820, guid: cd90d91899d463f469c4e5530f54bbfc, type: 3}
+    m_OverrideClip: {fileID: -6030878513435575820, guid: 134aebfff46f0fb4eaf6c5305b2cf66f, type: 3}

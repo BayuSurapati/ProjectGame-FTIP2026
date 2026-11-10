@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UIElements.Experimental;
 
 // Penghubung antara input, otak (GridModel), dan tubuh (objek 3D).
 // Alurnya selalu: HITUNG DULU semuanya, BARU animasikan.
@@ -19,10 +18,9 @@ public class PlayerController : MonoBehaviour
     [Tooltip("Kalau dicentang, karakter berhenti tepat di kotak sampah yang diambil.")]
     [SerializeField] private bool stopOnPickup = false;
 
-    [Header("Arah hadap")]
-    [Tooltip("Arah hadap saat level dimulai. (0,-1) berarti menghadap kamera.")]
-    [SerializeField] private GridDirection startFacing = GridDirection.Down;
-
+    // Arah hadap AWAL diatur per level, di aset LevelData, bukan di sini.
+    // Satu hal diatur di satu tempat saja.
+    [Header("Putaran")]
     [Tooltip("Derajat per detik. 0 = langsung menghadap tanpa animasi berputar. " +
              "Kalau diisi, putaran berjalan BERSAMAAN dengan luncuran, bukan sebelumnya.")]
     [SerializeField] private float turnSpeed = 0f;
@@ -31,20 +29,28 @@ public class PlayerController : MonoBehaviour
     public event Action OnBeforeAction;     // SEBELUM keadaan berubah -> waktunya memotret
     public event Action OnActionResolved;   // SETELAH langkah tuntas -> waktunya cek menang
     public event Action<bool, WasteItemData, string> OnBinResult;  // benar?, bendanya, fakta
-    public event Action OnStateRestored;   // undo/redo selesai, waktunya sinkronisasi tampilan
+    public event Action OnStateRestored;     // keadaan dipaksa mundur: undo atau reset
 
     public Vector2Int Position { get; private set; }
     public WasteItemData HeldTrash { get; private set; }   // null = tangan kosong
     public Vector2Int Facing { get; private set; }
-    public int RemainingTrash => Model.Trash.Count;
-    public bool InputLocked { get; set; }
+    // Dibuat tahan null: sebelum Init() dipanggil, papan belum ada. Tanpa pengaman
+    // ini, tampilan yang membacanya setiap frame akan membanjiri Console dan
+    // menenggelamkan pesan error yang sebenarnya.
+    public int RemainingTrash => Model != null ? Model.Trash.Count : 0;
     public bool IsMoving => isMoving;
+    public bool InputLocked { get; set; }
 
     private bool isMoving;
+    private bool subscribed;
+    private bool initialized;
     private Transform player;
-    private GridModel Model => loader.Model;
+    private GridModel Model => loader != null ? loader.Model : null;
 
-    private void Start()
+    // Dipanggil LevelFlow SETELAH papan selesai dibangun, termasuk setiap kali
+    // pindah level. Dulu isinya ada di Start dan mengandalkan urutan Awake-Start,
+    // dan itu patah begitu papan dibangun ulang di tengah permainan.
+    public void Init()
     {
         if (loader == null) loader = FindFirstObjectByType<LevelLoader>();
         if (input == null) input = FindFirstObjectByType<SwipeInput>();
@@ -58,17 +64,40 @@ public class PlayerController : MonoBehaviour
 
         if (loader.Model == null || loader.PlayerObject == null)
         {
-            Debug.LogError("PlayerController: papan belum dibangun. Cek LevelLoader pakai Awake() " +
-                           "dan kolom Level sudah diisi.");
+            Debug.LogError("PlayerController: papan belum dibangun saat Init dipanggil.");
             enabled = false;
             return;
         }
 
         player = loader.PlayerObject.transform;
         Position = Model.PlayerStart;
-        Facing = startFacing.ToVector();
+
+        // Diambil dari level yang sedang dimuat, jadi tiap level bisa berbeda.
+        GridDirection start = loader.Level != null ? loader.Level.startFacing : GridDirection.Down;
+        Facing = start.ToVector();
         player.rotation = FacingRotation(Facing);
-        input.OnDirection += HandleDirection;
+
+        HeldTrash = null;
+        isMoving = false;
+        InputLocked = false;
+
+        // Berlangganan sekali saja, walau Init dipanggil tiap pindah level.
+        if (!subscribed)
+        {
+            input.OnDirection += HandleDirection;
+            subscribed = true;
+        }
+
+        initialized = true;
+    }
+
+    private void Start()
+    {
+        // Semua Awake sudah jalan saat Start dimulai, jadi kalau sampai di sini
+        // belum ada yang memanggil Init, berarti LevelFlow memang belum terpasang.
+        if (!initialized)
+            Debug.LogError("PlayerController: Init() belum pernah dipanggil. " +
+                           "Tambahkan komponen LevelFlow ke Scene dan isi kolomnya.");
     }
 
     private void OnDestroy()
@@ -125,6 +154,7 @@ public class PlayerController : MonoBehaviour
     {
         isMoving = true;
         float durationPerCell = 1f / speed;
+        Quaternion targetRot = FacingRotation(Facing);
 
         try
         {
@@ -139,6 +169,12 @@ public class PlayerController : MonoBehaviour
                 {
                     t += Time.deltaTime / durationPerCell;
                     player.position = Vector3.Lerp(from, to, Mathf.Min(t, 1f));
+
+                    // Berputar sambil meluncur, bukan sebelum meluncur.
+                    if (turnSpeed > 0f)
+                        player.rotation = Quaternion.RotateTowards(
+                            player.rotation, targetRot, turnSpeed * Time.deltaTime);
+
                     yield return null;
                 }
 
@@ -222,8 +258,12 @@ public class PlayerController : MonoBehaviour
 
         Vector3 pos = loader.GridToWorld(snap.PlayerPos);
         pos.y = player.position.y;
-        player.position = pos;// undo berpindah seketika, tanpa animasi
+        player.position = pos;   // undo berpindah seketika, tanpa animasi
         player.rotation = FacingRotation(Facing);
+
+        // Beritahu tubuh bahwa keadaan baru saja dipaksa mundur, supaya animasi
+        // momen yang masih diputar atau masih mengantre bisa dibatalkan.
+        OnStateRestored?.Invoke();
     }
 
     // Arah grid (x, y) menjadi arah dunia (x, 0, z), lalu menjadi rotasi.

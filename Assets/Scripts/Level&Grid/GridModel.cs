@@ -37,6 +37,7 @@ public class GridModel
 
         cells = new Cell[Width, Height];
         int playerCount = 0;
+        int binCount = 0;
 
         for (int r = 0; r < Height; r++)
         {
@@ -52,7 +53,11 @@ public class GridModel
                 {
                     case ' ': cells[x, y] = new Cell(TileType.Void); break;
                     case '.': cells[x, y] = new Cell(TileType.Floor); break;
-                    case '#': cells[x, y] = new Cell(TileType.Wall); break;
+                    // Tanda pagar tetap berarti tembok. Kalau kumpulan penghalang
+                    // ikut mendefinisikannya, modelnya yang dipakai.
+                    case '#':
+                        cells[x, y] = new Cell(TileType.Wall, null, level.FindObstacle('#'));
+                        break;
 
                     case 'P':
                         cells[x, y] = new Cell(TileType.Floor); // pemain berdiri di atas lantai
@@ -66,6 +71,7 @@ public class GridModel
                         if (bin != null)
                         {
                             cells[x, y] = new Cell(TileType.Bin, bin);
+                            binCount++;
                             break;
                         }
 
@@ -77,6 +83,15 @@ public class GridModel
                             break;
                         }
 
+                        // Penghalang bervariasi: pohon, batu, pagar, dan sejenisnya.
+                        // Semuanya menghalangi seperti tembok, cuma modelnya berbeda.
+                        ObstacleSymbol obs = level.FindObstacle(c);
+                        if (obs != null)
+                        {
+                            cells[x, y] = new Cell(TileType.Wall, null, obs);
+                            break;
+                        }
+
                         Debug.LogWarning($"Simbol '{c}' di {pos} tidak ada di legenda level " +
                                          $"'{level.name}'. Kotaknya dianggap lantai.");
                         cells[x, y] = new Cell(TileType.Floor);
@@ -85,8 +100,19 @@ public class GridModel
             }
         }
 
+        // Data yang salah harus BERHENTI DENGAN BERISIK, bukan lanjut dengan tenang.
+        // Peringatan kuning terlalu mudah terlewat, jadi ketiganya dibuat error merah.
         if (playerCount != 1)
             Debug.LogError($"Level harus punya tepat 1 pemain 'P', ditemukan {playerCount}.");
+
+        if (trash.Count == 0)
+            Debug.LogError($"Level '{level.name}' tidak punya sampah sama sekali. " +
+                           "Cek Trash Legend: kolom Symbol harus sama persis dengan huruf " +
+                           "di layout, termasuk besar-kecilnya.");
+
+        if (binCount == 0)
+            Debug.LogError($"Level '{level.name}' tidak punya tong sama sekali. " +
+                           "Cek Bin Legend dengan cara yang sama.");
     }
 
     // ---------------- Pertanyaan tentang papan ----------------
