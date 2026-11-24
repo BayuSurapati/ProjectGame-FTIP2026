@@ -41,6 +41,11 @@ public class PlayerController : MonoBehaviour
     public bool IsMoving => isMoving;
     public bool InputLocked { get; set; }
 
+    // Kotak yang menghentikan langkah yang sedang berjalan. Tampilan tong membacanya
+    // untuk tahu apakah dirinya yang dituju, tanpa PlayerController perlu tahu
+    // tong mana pun ada. null = tidak ada langkah yang sedang berjalan.
+    public Vector2Int? TargetCell { get; private set; }
+
     private bool isMoving;
     private bool subscribed;
     private bool initialized;
@@ -80,6 +85,7 @@ public class PlayerController : MonoBehaviour
         HeldTrash = null;
         isMoving = false;
         InputLocked = false;
+        TargetCell = null;
 
         // Berlangganan sekali saja, walau Init dipanggil tiap pindah level.
         if (!subscribed)
@@ -132,6 +138,8 @@ public class PlayerController : MonoBehaviour
 
         // Tidak ada yang berubah sama sekali: jangan catat langkah, jangan buang jatah undo.
         if (path.Count == 0 && !willDispose) return;
+
+        TargetCell = blocker;
 
         OnBeforeAction?.Invoke();   // potret keadaan SEBELUM apa pun berubah
 
@@ -249,6 +257,10 @@ public class PlayerController : MonoBehaviour
 
         Position = snap.PlayerPos;
         HeldTrash = snap.Held;
+
+        // Bukan bagian foto: ini nilai sesaat milik langkah yang sedang berjalan,
+        // jadi cukup dikosongkan, sama seperti isMoving.
+        TargetCell = null;
         Facing = snap.Facing;
         Model.RestoreTrash(snap.Trash);
 

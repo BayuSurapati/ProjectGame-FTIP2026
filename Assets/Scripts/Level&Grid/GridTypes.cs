@@ -23,6 +23,14 @@ public static class GridDirectionExt
             default: return Vector2Int.right;
         }
     }
+
+    // Arah grid menjadi rotasi dunia. Sumbu +Z (forward) objek diarahkan ke arah itu,
+    // jadi model harus dibuat menghadap +Z, sama seperti aturan untuk karakter.
+    public static Quaternion ToWorldRotation(this GridDirection d)
+    {
+        Vector2Int v = d.ToVector();
+        return Quaternion.LookRotation(new Vector3(v.x, 0f, v.y), Vector3.up);
+    }
 }
 
 // Jenis "tanah" di setiap kotak.
@@ -43,12 +51,15 @@ public struct Cell
     public TileType Type;
     public WasteCategoryData BinCategory; // hanya diisi kalau Type == Bin
     public ObstacleSymbol Obstacle;       // hanya diisi kalau Type == Wall
+    public GridDirection BinFacing;       // hanya berarti kalau Type == Bin
 
     public Cell(TileType type, WasteCategoryData binCategory = null,
-                ObstacleSymbol obstacle = null)
+                ObstacleSymbol obstacle = null,
+                GridDirection binFacing = GridDirection.Down)
     {
         Type = type;
         BinCategory = binCategory;
         Obstacle = obstacle;
+        BinFacing = binFacing;
     }
 }

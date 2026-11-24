@@ -28,6 +28,10 @@ public partial class LevelLoader : MonoBehaviour
     public Dictionary<Vector2Int, GameObject> TrashObjects { get; } =
         new Dictionary<Vector2Int, GameObject>();
 
+    // Objek tong per kotak. Dipakai BinView untuk mengetahui kotak mana miliknya.
+    public Dictionary<Vector2Int, GameObject> BinObjects { get; } =
+        new Dictionary<Vector2Int, GameObject>();
+
     private Transform boardRoot;
 
     // TIDAK ada Awake yang membangun sendiri. LevelFlow yang memanggil Load(),
@@ -57,12 +61,18 @@ public partial class LevelLoader : MonoBehaviour
         // level itu membuat dua papan sempat ada bersamaan.
         if (boardRoot != null) DestroyImmediate(boardRoot.gameObject);
         TrashObjects.Clear();
+        BinObjects.Clear();
 
         boardRoot = new GameObject("Board").transform;
         boardRoot.SetParent(transform, false);
 
         // 1) Otak dibuat dulu...
         Model = new GridModel(level);
+
+        // Kotak milik objek besar dikumpulkan dulu, baru dimunculkan per kelompok
+        // setelah seluruh papan dibaca. Satu kotak saja belum cukup untuk tahu
+        // seberapa besar mejanya.
+        var multiCells = new List<Vector2Int>();
 
         // 2) ...lalu tubuh dibangun berdasarkan isi otak.
         for (int x = 0; x < Model.Width; x++)
@@ -79,20 +89,28 @@ public partial class LevelLoader : MonoBehaviour
                         break;
 
                     case TileType.Wall:
-                        SpawnObstacle(p, cell.Obstacle);
+                        // Lantai di bawah penghalang murni tampilan: bagi otak, kotak ini
+                        // tetap tembok. Tembok '#' tanpa data penghalang juga diberi lantai.
+                        if (cell.Obstacle == null || cell.Obstacle.floorBelow)
+                            SpawnFloor(p);
+
+                        if (cell.Obstacle != null && cell.Obstacle.multiCell)
+                            multiCells.Add(p);
+                        else
+                            SpawnObstacle(p, cell.Obstacle);
                         break;
 
                     case TileType.Bin:
                         SpawnFloor(p);
-                        Spawn(binPrefab, PrimitiveType.Cube, p,
-                              0.4f, Vector3.one * 0.8f, cell.BinCategory.color,
-                              $"Tong {cell.BinCategory.displayName}");
+                        BinObjects[p] = SpawnBin(p, cell.BinCategory, cell.BinFacing);
                         break;
 
                         // TileType.Void: sengaja tidak dibuat apa-apa.
                 }
             }
         }
+
+        SpawnMultiCellObstacles(multiCells);
 
         foreach (var pair in Model.Trash)
             TrashObjects[pair.Key] = SpawnTrash(pair.Key, pair.Value);
@@ -164,6 +182,22 @@ public partial class LevelLoader : MonoBehaviour
         return Spawn(prefab, shape, p, lift, scale, item.fallbackColor, item.displayName);
     }
 
+    // Model tong diambil dari KATEGORINYA dulu, supaya tong Organik dan B3 bisa
+    // berbeda bentuk. Kalau kategori tidak punya model, baru dipakai prefab tong umum,
+    // dan kalau itu pun kosong, greybox berwarna kategori.
+    private GameObject SpawnBin(Vector2Int p, WasteCategoryData cat, GridDirection facing)
+    {
+        GameObject prefab = cat.binPrefab != null ? cat.binPrefab : binPrefab;
+        GameObject go = Spawn(prefab, PrimitiveType.Cube, p,
+                              0.4f, Vector3.one * 0.8f, cat.color, $"Tong {cat.displayName}");
+
+        // DIGABUNG dengan putaran bawaan prefab, bukan menimpanya. Jadi kalau
+        // modelnya perlu diputar dulu supaya tegak (umum pada FBX), putaran itu
+        // tetap terjaga, lalu baru dihadapkan ke arah yang diminta.
+        go.transform.rotation = facing.ToWorldRotation() * go.transform.rotation;
+        return go;
+    }
+
     // Penghalang bisa bervariasi modelnya, ditentukan huruf di layout lewat ObstacleSet.
     // Kalau tidak ada yang cocok, jatuh kembali ke prefab tembok umum.
     private void SpawnObstacle(Vector2Int p, ObstacleSymbol obs)
@@ -176,14 +210,149 @@ public partial class LevelLoader : MonoBehaviour
         GameObject go = Spawn(prefab, PrimitiveType.Cube, p,
                               0.5f, Vector3.one, Color.gray, label);
 
-        if (obs == null || !obs.randomYRotation) return;
+        if (obs == null) return;
 
-        // Putaran kelipatan 90 derajat, dihitung DARI POSISI kotaknya. Jadi hasilnya
-        // terlihat acak tapi selalu sama setiap level dimuat ulang. Kalau dipakai
-        // Random betulan, papan akan berubah tiap kali undo atau pindah level.
-        int step = Mathf.Abs(p.x * 73856093 ^ p.y * 19349663) % 4;
-        go.transform.rotation = Quaternion.Euler(0f, step * 90f, 0f);
+        int degrees = (int)obs.rotation;
+
+        if (obs.autoFaceFloor)
+        {
+            degrees = AutoFaceDegrees(p);
+        }
+        else if (obs.randomYRotation)
+        {
+            // Putaran kelipatan 90 derajat, dihitung DARI POSISI kotaknya. Jadi hasilnya
+            // terlihat acak tapi selalu sama setiap level dimuat ulang. Kalau dipakai
+            // Random betulan, papan akan berubah tiap kali undo atau pindah level.
+            int step = Mathf.Abs(p.x * 73856093 ^ p.y * 19349663) % 4;
+            degrees = step * 90;
+        }
+
+        ApplyYRotation(go, degrees);
     }
+
+    // Arah hadap tembok diturunkan dari layout, bukan disimpan terpisah: tembok selalu
+    // menghadap ke sisi yang ada lantainya, seperti pigura yang selalu menghadap ke
+    // dalam kamar. Kalau lantainya ada di beberapa sisi, sisi yang menghadap kamera
+    // didahulukan karena itu yang paling terlihat.
+    //
+    // Sudutnya: prefab dibuat dengan sisi hias menghadap kamera (-Z) pada 0°, dan
+    // Rotation Y positif berputar searah jarum jam dilihat dari atas.
+    private int AutoFaceDegrees(Vector2Int p)
+    {
+        if (IsOpenGround(p + Vector2Int.down)) return 0;     // menghadap kamera
+        if (IsOpenGround(p + Vector2Int.left)) return 90;    // menghadap kiri
+        if (IsOpenGround(p + Vector2Int.right)) return 270;   // menghadap kanan
+        if (IsOpenGround(p + Vector2Int.up)) return 180;   // membelakangi kamera
+        return 0;   // sudut: tidak ada lantai di keempat sisi, dibiarkan menghadap kamera
+    }
+
+    // Lantai yang "terbuka" = bagian dalam ruangan. Kotak sampah dan posisi pemain
+    // juga Floor di otak, jadi ikut terhitung. Tong dihitung karena ia berdiri di lantai.
+    private bool IsOpenGround(Vector2Int p)
+    {
+        TileType t = Model.GetCell(p).Type;
+        return t == TileType.Floor || t == TileType.Bin;
+    }
+
+    // DIGABUNG dengan putaran bawaan prefab, bukan menimpanya. Dulu putaran acak
+    // menimpanya, dan itu merusak model FBX yang butuh rotasi X -90 supaya tegak.
+    private static void ApplyYRotation(GameObject go, int degrees)
+    {
+        if (degrees == 0) return;
+        go.transform.rotation = Quaternion.Euler(0f, degrees, 0f) * go.transform.rotation;
+    }
+
+    // ---------------- Objek besar (beberapa kotak) ----------------
+    //
+    // Bagi OTAK, meja 3x2 tetap 6 kotak penghalang biasa: aturan puzzle tidak berubah.
+    // Hanya TUBUH yang menggabungkannya menjadi satu model.
+    private void SpawnMultiCellObstacles(List<Vector2Int> cells)
+    {
+        var done = new HashSet<Vector2Int>();
+
+        foreach (Vector2Int start in cells)
+        {
+            if (done.Contains(start)) continue;
+
+            ObstacleSymbol obs = Model.GetCell(start).Obstacle;
+            List<Vector2Int> group = CollectGroup(start, obs, done);
+
+            Vector2Int min = group[0], max = group[0];
+            foreach (Vector2Int c in group)
+            {
+                min = Vector2Int.Min(min, c);
+                max = Vector2Int.Max(max, c);
+            }
+
+            int w = max.x - min.x + 1;   // lebar, searah sumbu X
+            int h = max.y - min.y + 1;   // dalam, searah sumbu Z
+            string label = !string.IsNullOrEmpty(obs.displayName) ? obs.displayName : "Objek Besar";
+
+            // Bentuk L atau bolong tidak bisa ditutup rapi oleh satu model persegi.
+            // Gagal dengan berisik: tiap kotaknya dimunculkan sebagai kubus magenta,
+            // supaya papan tetap bisa dimainkan dan kesalahannya langsung terlihat.
+            if (group.Count != w * h)
+            {
+                Debug.LogError($"LevelLoader: kelompok '{obs.symbol}' ({label}) di level " +
+                               $"'{level.name}' tidak berbentuk persegi panjang penuh. " +
+                               $"Dimulai dari {TextPosition(start)}. Lengkapi atau pisahkan hurufnya.");
+
+                foreach (Vector2Int c in group)
+                    SpawnAt(null, PrimitiveType.Cube, GridToWorld(c), 0.5f, Vector3.one,
+                            Color.magenta, $"{label} RUSAK ({c.x},{c.y})");
+                continue;
+            }
+
+            // Titik tengah kelompok = tengah-tengah kotak pojok kiri-bawah dan kanan-atas.
+            Vector3 center = (GridToWorld(min) + GridToWorld(max)) * 0.5f;
+
+            // Kalau prefab kosong, greybox-nya ikut seukuran kelompok, bukan satu kotak.
+            GameObject go = SpawnAt(obs.prefab, PrimitiveType.Cube, center, 0.5f,
+                                    new Vector3(w - 0.04f, 1f, h - 0.04f), Color.gray,
+                                    $"{label} {w}x{h} ({min.x},{min.y})");
+
+            // Hanya model asli yang diputar. Greybox sudah dibuat seukuran kelompok,
+            // jadi memutarnya 90° justru membuatnya keluar dari kotak-kotaknya.
+            if (obs.prefab != null) ApplyYRotation(go, (int)obs.rotation);
+        }
+    }
+
+    // Menelusuri kotak bersebelahan (atas, bawah, kiri, kanan) yang memakai huruf sama.
+    // Dibandingkan per ObstacleSymbol, jadi dua huruf berbeda tidak akan tergabung
+    // walaupun modelnya sama.
+    private List<Vector2Int> CollectGroup(Vector2Int start, ObstacleSymbol obs, HashSet<Vector2Int> done)
+    {
+        var group = new List<Vector2Int>();
+        var queue = new Queue<Vector2Int>();
+        queue.Enqueue(start);
+        done.Add(start);
+
+        Vector2Int[] dirs = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
+
+        while (queue.Count > 0)
+        {
+            Vector2Int c = queue.Dequeue();
+            group.Add(c);
+
+            foreach (Vector2Int d in dirs)
+            {
+                Vector2Int n = c + d;
+                if (done.Contains(n)) continue;
+
+                Cell nc = Model.GetCell(n);
+                if (nc.Type != TileType.Wall || nc.Obstacle != obs) continue;
+
+                done.Add(n);
+                queue.Enqueue(n);
+            }
+        }
+        return group;
+    }
+
+    // Posisi grid diterjemahkan ke cara manusia membaca teks layout,
+    // karena di teks, baris pertama ada di ATAS sedangkan y = 0 ada di bawah.
+    private string TextPosition(Vector2Int p) =>
+        $"baris ke-{Model.Height - p.y} dari atas, kolom ke-{p.x + 1}";
 
     private void SpawnFloor(Vector2Int p)
     {
@@ -195,8 +364,17 @@ public partial class LevelLoader : MonoBehaviour
                              float greyboxHeight, Vector3 greyboxScale, Color greyboxColor,
                              string label)
     {
+        return SpawnAt(prefab, fallback, GridToWorld(p), greyboxHeight, greyboxScale,
+                       greyboxColor, $"{label} ({p.x},{p.y})");
+    }
+
+    // Versi yang menerima posisi dunia langsung. Dipakai objek besar, yang
+    // titiknya ada di tengah beberapa kotak, bukan di tengah satu kotak.
+    private GameObject SpawnAt(GameObject prefab, PrimitiveType fallback, Vector3 pos,
+                               float greyboxHeight, Vector3 greyboxScale, Color greyboxColor,
+                               string objectName)
+    {
         GameObject go;
-        Vector3 pos = GridToWorld(p);
 
         if (prefab != null)
         {
@@ -213,7 +391,7 @@ public partial class LevelLoader : MonoBehaviour
         }
 
         go.transform.position = pos;
-        go.name = $"{label} ({p.x},{p.y})";
+        go.name = objectName;
         return go;
     }
 }

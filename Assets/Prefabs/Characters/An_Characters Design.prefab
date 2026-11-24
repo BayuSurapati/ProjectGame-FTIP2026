@@ -437,7 +437,7 @@ MonoBehaviour:
   handSlot: {fileID: 3909657784269620057}
   playerController: {fileID: 0}
   loader: {fileID: 0}
-  heldScale: 1
+  heldScale: 3
   useAnimationEvent: 1
   releaseEventId: release
   releaseTimeout: 1.5

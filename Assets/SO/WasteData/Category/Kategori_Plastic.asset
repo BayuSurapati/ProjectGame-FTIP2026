@@ -15,3 +15,4 @@ MonoBehaviour:
   displayName: Plastic Category
   description: 
   color: {r: 0.73333335, g: 0.039215688, b: 0.15294118, a: 1}
+  binPrefab: {fileID: 8494375530626092884, guid: 13f21ddb06842884eaefbc540f1964cd, type: 3}

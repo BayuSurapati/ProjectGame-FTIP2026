@@ -15,3 +15,4 @@ MonoBehaviour:
   displayName: Pet Bottle Category
   description: 
   color: {r: 0.56078434, g: 0.34509805, b: 0.6, a: 1}
+  binPrefab: {fileID: 8494375530626092884, guid: e4270f71cd927a846b29489d6b4d46d7, type: 3}

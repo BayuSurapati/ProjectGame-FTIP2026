@@ -70,7 +70,7 @@ public class GridModel
                         WasteCategoryData bin = level.FindBin(c);
                         if (bin != null)
                         {
-                            cells[x, y] = new Cell(TileType.Bin, bin);
+                            cells[x, y] = new Cell(TileType.Bin, bin, null, level.FindBinFacing(c));
                             binCount++;
                             break;
                         }

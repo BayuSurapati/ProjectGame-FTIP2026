@@ -15,3 +15,4 @@ MonoBehaviour:
   displayName: Iron&Alumunium Cans Category
   description: 
   color: {r: 0.5411765, g: 0.3137255, b: 0.23529412, a: 1}
+  binPrefab: {fileID: 8494375530626092884, guid: cdb61dcd831cdf14aad67494290b6e0a, type: 3}

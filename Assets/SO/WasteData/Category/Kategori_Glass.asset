@@ -15,3 +15,4 @@ MonoBehaviour:
   displayName: Glass Category
   description: 
   color: {r: 0, g: 0.34509805, b: 0.1882353, a: 1}
+  binPrefab: {fileID: 8494375530626092884, guid: 5ef0b5b2cbc1c5a46a6520437b7effa7, type: 3}

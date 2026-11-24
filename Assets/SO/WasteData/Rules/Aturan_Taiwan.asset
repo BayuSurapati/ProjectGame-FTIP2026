@@ -15,7 +15,11 @@ MonoBehaviour:
   regionName: Taiwan
   categories:
   - {fileID: 11400000, guid: 79cd848855e533448aade68418806eaf, type: 2}
+  - {fileID: 11400000, guid: aa1b9eb904ef6554c9a01b5e736f64b5, type: 2}
   rules:
   - wasteItem: {fileID: 11400000, guid: 4ca3d35bf6358cf49beda435146613ba, type: 2}
     wasteCategory: {fileID: 11400000, guid: 79cd848855e533448aade68418806eaf, type: 2}
     note: Paper
+  - wasteItem: {fileID: 11400000, guid: 5d586acb607648945857bbce785c4865, type: 2}
+    wasteCategory: {fileID: 11400000, guid: aa1b9eb904ef6554c9a01b5e736f64b5, type: 2}
+    note: Plastic

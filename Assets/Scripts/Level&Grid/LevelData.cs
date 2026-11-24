@@ -18,6 +18,10 @@ public class BinSymbol
     [Tooltip("Satu huruf. Kalau diisi lebih, hanya huruf pertama yang dipakai.")]
     public string symbol = "A";
     public WasteCategoryData category;
+
+    [Tooltip("Arah hadap tong. Down = menghadap kamera, supaya label kategorinya " +
+             "terbaca. Ganti hanya kalau memang ada alasan.")]
+    public GridDirection facing = GridDirection.Down;
 }
 
 // Satu file aset = satu level.
@@ -76,5 +80,16 @@ public class LevelData : ScriptableObject
                 return b.category;
 
         return null;
+    }
+
+    // Dicari dengan syarat yang sama persis dengan FindBin, supaya huruf yang
+    // dikenali sebagai tong selalu punya arah hadap yang jelas.
+    public GridDirection FindBinFacing(char c)
+    {
+        foreach (BinSymbol b in binLegend)
+            if (b != null && b.category != null && !string.IsNullOrEmpty(b.symbol) && b.symbol[0] == c)
+                return b.facing;
+
+        return GridDirection.Down;
     }
 }

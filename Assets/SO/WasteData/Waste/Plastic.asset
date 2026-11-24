@@ -9,12 +9,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 419c06d6c0f9a6c49be3bdf8519bf9b8, type: 3}
-  m_Name: Penghalang_Meja
+  m_Script: {fileID: 11500000, guid: 1a5c954917900734fbdcdd253ccbea13, type: 3}
+  m_Name: Plastic
   m_EditorClassIdentifier: 
-  setName: PenghalangMeja
-  obstacles:
-  - symbol: M
-    displayName: Meja
-    prefab: {fileID: 3427739774916711193, guid: 8681b688d5d6930489f1f771586a19c9, type: 3}
-    randomYRotation: 0
+  displayName: Plastic
+  description: This is Paper Waste
+  prefab: {fileID: 0}
+  greyboxShape: 0
+  fallbackColor: {r: 0.73333335, g: 0.039215688, b: 0.15294118, a: 1}
