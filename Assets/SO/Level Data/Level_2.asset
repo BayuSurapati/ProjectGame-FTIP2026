@@ -12,28 +12,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4fd6b2a758363b84ab90053cbf166eb2, type: 3}
   m_Name: Level_2
   m_EditorClassIdentifier: 
-  levelName: Level Baru
-  layout: '#######
+  levelName: Level 2
+  layout: '...t..T
 
-    ###P###
+    S......
 
-    ###.###
+    S......
 
-    ###p###
+    K..P..W
 
-    #A...O#
-
-    #######'
+'
   startFacing: 1
+  showCategoryIcons: 1
   trashLegend:
-  - symbol: p
-    item: {fileID: 11400000, guid: 4ca3d35bf6358cf49beda435146613ba, type: 2}
+  - symbol: t
+    item: {fileID: 11400000, guid: 5d586acb607648945857bbce785c4865, type: 2}
   binLegend:
-  - symbol: A
-    category: {fileID: 11400000, guid: 79cd848855e533448aade68418806eaf, type: 2}
+  - symbol: T
+    category: {fileID: 11400000, guid: aa1b9eb904ef6554c9a01b5e736f64b5, type: 2}
     facing: 1
-  - symbol: O
-    category: {fileID: 11400000, guid: 5b04764fdbb6f814393ff6362e996971, type: 2}
-    facing: 1
-  obstacleSet: {fileID: 0}
+  obstacleSet: {fileID: 11400000, guid: 2e281454cf9572a43a870717fc8d2997, type: 2}
   environmentPrefab: {fileID: 0}

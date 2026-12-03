@@ -10,10 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1a5c954917900734fbdcdd253ccbea13, type: 3}
-  m_Name: Plastic
+  m_Name: 1-Plastic
   m_EditorClassIdentifier: 
-  displayName: Plastic
-  description: This is Paper Waste
-  prefab: {fileID: 0}
+  displayName: Botol-Sampo
+  description: Plastic-1
+  prefab: {fileID: 4241560157674657433, guid: 05776560827d131408a6b7da6c802fb2, type: 3}
+  floorLift: 0.278
+  icon: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
   greyboxShape: 0
   fallbackColor: {r: 0.73333335, g: 0.039215688, b: 0.15294118, a: 1}

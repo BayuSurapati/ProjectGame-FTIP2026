@@ -24,6 +24,13 @@ public class LevelFlow : MonoBehaviour
 
     [SerializeField] private bool showDebugUI = true;
 
+    [Header("Uji coba (hanya di Editor)")]
+    [Tooltip("Mulai dari level yang sedang ditampilkan pratinjau LevelLoader, bukan dari " +
+             "level pertama paket. Jadi yang terlihat di Scene, itulah yang dimainkan. " +
+             "Untuk menguji alur penuh dari awal, isi kolom Level di LevelLoader dengan " +
+             "level pertama, atau matikan centang ini. Di build selalu mulai dari level 1.")]
+    [SerializeField] private bool startFromPreviewLevel = true;
+
     public int Index { get; private set; }
     public LevelData Current => pack != null ? pack.At(Index) : null;
 
@@ -45,6 +52,15 @@ public class LevelFlow : MonoBehaviour
             return;
         }
 
+        // Dua LevelLoader dalam satu Scene = pratinjau yang kamu lihat bisa jadi
+        // milik LevelLoader yang BUKAN dipakai LevelFlow. Sering terjadi setelah
+        // menyalin Scene atau menaruh LevelLoader baru tanpa menghapus yang lama.
+        LevelLoader[] loaders = FindObjectsByType<LevelLoader>(FindObjectsSortMode.None);
+        if (loaders.Length > 1)
+            Debug.LogError($"LevelFlow: ada {loaders.Length} LevelLoader di Scene. Yang dipakai " +
+                           $"adalah '{loader.name}' (level: {(loader.Level != null ? loader.Level.name : "kosong")}). " +
+                           "Hapus yang lain supaya pratinjau dan permainan sama.", loader);
+
         if (pack.Count == 0)
         {
             Debug.LogError($"LevelFlow: paket '{pack.packName}' belum berisi level satu pun.");
@@ -53,7 +69,46 @@ public class LevelFlow : MonoBehaviour
         }
 
         session.OnWon += HandleWon;
-        LoadLevel(0);
+        LoadLevel(StartIndex());
+    }
+
+    // Dulu selalu 0, padahal pratinjau Scene menggambar level yang ada di kolom
+    // LevelLoader. Akibatnya yang terlihat dan yang dimainkan bisa berbeda.
+    //
+    // SETIAP jalur melaporkan keputusannya. Versi sebelumnya diam saja saat centang
+    // mati atau kolom Level kosong, sehingga yang terlihat hanya "memuat level 1"
+    // tanpa petunjuk kenapa.
+    private int StartIndex()
+    {
+#if UNITY_EDITOR
+        if (!startFromPreviewLevel)
+        {
+            Debug.Log("LevelFlow: Start From Preview Level MATI, jadi mulai dari level 1.", this);
+            return 0;
+        }
+
+        if (loader.Level == null)
+        {
+            Debug.LogWarning($"LevelFlow: kolom Level di LevelLoader '{loader.name}' kosong, " +
+                             "jadi mulai dari level 1.", loader);
+            return 0;
+        }
+
+        int i = pack.levels.IndexOf(loader.Level);
+        if (i >= 0)
+        {
+            Debug.Log($"LevelFlow: mulai dari level pratinjau '{loader.Level.name}' " +
+                      $"(LevelLoader '{loader.name}'), urutan ke-{i + 1} di paket '{pack.packName}'.", loader);
+            return i;
+        }
+
+        // Gagal dengan berisik: level yang tidak ada di paket tidak punya
+        // "level berikutnya", jadi Next dan menang tidak akan masuk akal.
+        Debug.LogWarning($"LevelFlow: level '{loader.Level.name}' di LevelLoader '{loader.name}' " +
+                         $"tidak ada di paket '{pack.packName}', jadi mulai dari level 1. " +
+                         "Tambahkan level itu ke daftar Levels di paketnya.", loader);
+#endif
+        return 0;
     }
 
     private void OnDestroy()

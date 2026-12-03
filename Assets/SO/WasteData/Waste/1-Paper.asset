@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a5c954917900734fbdcdd253ccbea13, type: 3}
+  m_Name: 1-Paper
+  m_EditorClassIdentifier: 
+  displayName: Buku Tulis
+  description: This is Paper Waste
+  prefab: {fileID: 8872407115830479856, guid: ee3a833a358eaa842a10e1a0bb6ec0ca, type: 3}
+  floorLift: 0.0214
+  icon: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
+  greyboxShape: 0
+  fallbackColor: {r: 0.34117648, g: 0.64705884, b: 0.73333335, a: 1}

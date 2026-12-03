@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4fd6b2a758363b84ab90053cbf166eb2, type: 3}
+  m_Name: Level_10
+  m_EditorClassIdentifier: 
+  levelName: Level 9
+  layout: 'zZM.A..X
+
+    .....o..
+
+    .B..x.o.
+
+    ..ab...m
+
+    Tt..P...'
+  startFacing: 0
+  showCategoryIcons: 1
+  trashLegend:
+  - symbol: a
+    item: {fileID: 11400000, guid: 5d586acb607648945857bbce785c4865, type: 2}
+  - symbol: t
+    item: {fileID: 11400000, guid: 7797c2a511c578a43b15e0cf3c08c8ff, type: 2}
+  - symbol: x
+    item: {fileID: 11400000, guid: 4ca3d35bf6358cf49beda435146613ba, type: 2}
+  - symbol: z
+    item: {fileID: 11400000, guid: 5292233460d138742b2917a554c9472a, type: 2}
+  - symbol: m
+    item: {fileID: 11400000, guid: 88b9cb5b3fe954248ab14524883302a3, type: 2}
+  binLegend:
+  - symbol: A
+    category: {fileID: 11400000, guid: aa1b9eb904ef6554c9a01b5e736f64b5, type: 2}
+    facing: 1
+  - symbol: T
+    category: {fileID: 11400000, guid: 5b04764fdbb6f814393ff6362e996971, type: 2}
+    facing: 1
+  - symbol: X
+    category: {fileID: 11400000, guid: 79cd848855e533448aade68418806eaf, type: 2}
+    facing: 1
+  - symbol: Z
+    category: {fileID: 11400000, guid: 7a621306896cb4f409e9b36a6879949e, type: 2}
+    facing: 1
+  - symbol: M
+    category: {fileID: 11400000, guid: ee2aa659222f1f44bbc3fcc4fcd7b472, type: 2}
+    facing: 1
+  obstacleSet: {fileID: 11400000, guid: 9f8932704f9964845871d63dad508b4e, type: 2}
+  environmentPrefab: {fileID: 0}

@@ -46,6 +46,12 @@ public class LevelData : ScriptableObject
              "Berguna sebagai petunjuk halus: hadapkan ke arah gerakan pertama yang benar.")]
     public GridDirection startFacing = GridDirection.Down;
 
+    [Header("Petunjuk")]
+    [Tooltip("Menampilkan ikon berwarna kategori di atas setiap sampah. Ini MEMBERI TAHU " +
+             "jawabannya, jadi cocok untuk level tutorial. Matikan di level yang menguji " +
+             "pemahaman pemain.")]
+    public bool showCategoryIcons = true;
+
     [Header("Legenda")]
     public List<TrashSymbol> trashLegend = new List<TrashSymbol>();
     public List<BinSymbol> binLegend = new List<BinSymbol>();

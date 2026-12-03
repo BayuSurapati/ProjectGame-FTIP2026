@@ -16,10 +16,65 @@ MonoBehaviour:
   categories:
   - {fileID: 11400000, guid: 79cd848855e533448aade68418806eaf, type: 2}
   - {fileID: 11400000, guid: aa1b9eb904ef6554c9a01b5e736f64b5, type: 2}
+  - {fileID: 11400000, guid: 5b04764fdbb6f814393ff6362e996971, type: 2}
   rules:
   - wasteItem: {fileID: 11400000, guid: 4ca3d35bf6358cf49beda435146613ba, type: 2}
     wasteCategory: {fileID: 11400000, guid: 79cd848855e533448aade68418806eaf, type: 2}
-    note: Paper
+    note: 
   - wasteItem: {fileID: 11400000, guid: 5d586acb607648945857bbce785c4865, type: 2}
     wasteCategory: {fileID: 11400000, guid: aa1b9eb904ef6554c9a01b5e736f64b5, type: 2}
-    note: Plastic
+    note: 
+  - wasteItem: {fileID: 11400000, guid: 7797c2a511c578a43b15e0cf3c08c8ff, type: 2}
+    wasteCategory: {fileID: 11400000, guid: 5b04764fdbb6f814393ff6362e996971, type: 2}
+    note: 
+  - wasteItem: {fileID: 11400000, guid: d267c7b20ed841d438c39e9fb6febcea, type: 2}
+    wasteCategory: {fileID: 11400000, guid: ee2aa659222f1f44bbc3fcc4fcd7b472, type: 2}
+    note: 
+  - wasteItem: {fileID: 11400000, guid: 69133e4a4936fe54cb151bc67451e279, type: 2}
+    wasteCategory: {fileID: 11400000, guid: ee2aa659222f1f44bbc3fcc4fcd7b472, type: 2}
+    note: 
+  - wasteItem: {fileID: 11400000, guid: 114e18efbfbd8744693f4e65851cb9d0, type: 2}
+    wasteCategory: {fileID: 11400000, guid: 7a621306896cb4f409e9b36a6879949e, type: 2}
+    note: 
+  - wasteItem: {fileID: 11400000, guid: 6fdc302e6bbffa9478570e7f65dd7b28, type: 2}
+    wasteCategory: {fileID: 11400000, guid: 79cd848855e533448aade68418806eaf, type: 2}
+    note: 
+  - wasteItem: {fileID: 11400000, guid: 66913a92e2e49cc4e8e45e4dbb6f97b6, type: 2}
+    wasteCategory: {fileID: 11400000, guid: 5b04764fdbb6f814393ff6362e996971, type: 2}
+    note: 
+  - wasteItem: {fileID: 11400000, guid: 8b026a022c8ed46448267ac40ae74121, type: 2}
+    wasteCategory: {fileID: 11400000, guid: aa1b9eb904ef6554c9a01b5e736f64b5, type: 2}
+    note: 
+  - wasteItem: {fileID: 11400000, guid: 8b026a022c8ed46448267ac40ae74121, type: 2}
+    wasteCategory: {fileID: 11400000, guid: aa1b9eb904ef6554c9a01b5e736f64b5, type: 2}
+    note: 
+  - wasteItem: {fileID: 11400000, guid: acb830e84e267594687ba40afd7df56b, type: 2}
+    wasteCategory: {fileID: 11400000, guid: ee2aa659222f1f44bbc3fcc4fcd7b472, type: 2}
+    note: 
+  - wasteItem: {fileID: 11400000, guid: 5292233460d138742b2917a554c9472a, type: 2}
+    wasteCategory: {fileID: 11400000, guid: 7a621306896cb4f409e9b36a6879949e, type: 2}
+    note: 
+  - wasteItem: {fileID: 11400000, guid: e2f0cf5278620df4ca566301695babb6, type: 2}
+    wasteCategory: {fileID: 11400000, guid: 79cd848855e533448aade68418806eaf, type: 2}
+    note: 
+  - wasteItem: {fileID: 11400000, guid: ca9d38bd92b322341895daff5860ea8c, type: 2}
+    wasteCategory: {fileID: 11400000, guid: 5b04764fdbb6f814393ff6362e996971, type: 2}
+    note: 
+  - wasteItem: {fileID: 11400000, guid: f1d3d845508a32d409828ec600d2c1af, type: 2}
+    wasteCategory: {fileID: 11400000, guid: aa1b9eb904ef6554c9a01b5e736f64b5, type: 2}
+    note: 
+  - wasteItem: {fileID: 11400000, guid: 88b9cb5b3fe954248ab14524883302a3, type: 2}
+    wasteCategory: {fileID: 11400000, guid: ee2aa659222f1f44bbc3fcc4fcd7b472, type: 2}
+    note: 
+  - wasteItem: {fileID: 11400000, guid: e26c9bf632d7e6b4c9d99b0203e5f10f, type: 2}
+    wasteCategory: {fileID: 11400000, guid: 7a621306896cb4f409e9b36a6879949e, type: 2}
+    note: 
+  - wasteItem: {fileID: 11400000, guid: 9a742d1746db53348be6be6a52301a8c, type: 2}
+    wasteCategory: {fileID: 11400000, guid: 79cd848855e533448aade68418806eaf, type: 2}
+    note: 
+  - wasteItem: {fileID: 11400000, guid: cdeb2257e6da09b43b5aec674f0fe1d2, type: 2}
+    wasteCategory: {fileID: 11400000, guid: 5b04764fdbb6f814393ff6362e996971, type: 2}
+    note: 
+  - wasteItem: {fileID: 11400000, guid: 8be8b0e76f0c1f447bf174148ac1dd1d, type: 2}
+    wasteCategory: {fileID: 11400000, guid: aa1b9eb904ef6554c9a01b5e736f64b5, type: 2}
+    note: 

@@ -1,27 +1,55 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
 
+// Bagian kedua dari LevelLoader, khusus untuk pratinjau di Scene view.
+// Dipisah ke file sendiri supaya file utama tetap berisi logika permainan saja.
+// Seluruh isinya hanya ada saat bekerja di Editor, tidak ikut terbawa ke build.
+//
+// File ini HARUS berada di Assets/Scripts bersama LevelLoader.cs, bukan di
+// Assets/Editor, karena partial class wajib berada di assembly yang sama.
 public partial class LevelLoader : MonoBehaviour
 {
-
 #if UNITY_EDITOR
-    [Header("Preview in Scene")]
-    [Tooltip("Drawing in Scene")]
-    [SerializeField] private bool drawPreview = true;
 
-    [Tooltip("Level Name and Size")]
+    [Header("Pratinjau di Scene")]
+    [Tooltip("Menggambar bentuk level di Scene view tanpa perlu menekan Play.")]
+    [SerializeField] private bool showPreview = true;
+
+    [Tooltip("Menampilkan nama level dan ukuran papan di pojok papan.")]
     [SerializeField] private bool showPreviewLabel = true;
+
+    [Tooltip("Saat menata di Editor, hanya dekorasi Scene (LevelEnvironment) milik level " +
+             "pratinjau yang ditampilkan. Ganti kolom Level, dekorasinya ikut berganti.")]
+    [SerializeField] private bool syncSceneEnvironments = true;
+
+    // Kolom Level diganti di Inspector -> dekorasi Scene ikut disesuaikan.
+    // Ditunda dengan delayCall karena Unity melarang SetActive di dalam OnValidate.
+    private void OnValidate()
+    {
+        if (Application.isPlaying) return;
+
+        EditorApplication.delayCall += () =>
+        {
+            if (this != null && !Application.isPlaying) SyncSceneEnvironmentsInEditor();
+        };
+    }
+
+    public void SyncSceneEnvironmentsInEditor()
+    {
+        // Kolom Level kosong: jangan sembunyikan apa pun, supaya dekorasi tidak
+        // tiba-tiba hilang semua tanpa alasan yang jelas.
+        if (!syncSceneEnvironments || Application.isPlaying || level == null) return;
+        SyncSceneEnvironments();
+    }
 
     private GridModel previewModel;
     private string previewSignature;
 
     private void OnDrawGizmos()
     {
-        if (!drawPreview || level == null) return;
+        if (!showPreview || level == null) return;
 
         // Saat Play, gambar papan yang sebenarnya.
         // Di edit mode, bangun model sementara hanya untuk digambar.
@@ -37,7 +65,7 @@ public partial class LevelLoader : MonoBehaviour
             m = previewModel;
         }
 
-        if (m.Width == 0 || m.Height == 0) return;
+        if (m == null || m.Width == 0 || m.Height == 0) return;
 
         float s = cellSize;
 
@@ -98,6 +126,7 @@ public partial class LevelLoader : MonoBehaviour
             Handles.Label(labelPos, $"{level.levelName}    {m.Width} x {m.Height}");
         }
     }
+
     // Pratinjau dibangun ulang hanya kalau layout atau legendanya berubah,
     // bukan setiap kali Scene digambar ulang.
     private string Signature()
@@ -117,4 +146,3 @@ public partial class LevelLoader : MonoBehaviour
 
 #endif
 }
-

@@ -21,6 +21,15 @@ public partial class LevelLoader : MonoBehaviour
     [SerializeField] private GameObject trashPrefab;
     [SerializeField] private GameObject playerPrefab;
 
+    [Header("Ikon kategori di atas sampah")]
+    [Tooltip("Tinggi ikon dari lantai, dalam satuan kotak.")]
+    [SerializeField] private float trashIconHeight = 0.9f;
+
+    [Tooltip("Lebar ikon, dalam satuan kotak.")]
+    [SerializeField] private float trashIconSize = 0.4f;
+
+    private static Sprite fallbackIcon;
+
     public GridModel Model { get; private set; }
     public WasteRuleSet Rules => rules;
     public LevelData Level => level;   // level yang sedang dimuat
@@ -113,7 +122,13 @@ public partial class LevelLoader : MonoBehaviour
         SpawnMultiCellObstacles(multiCells);
 
         foreach (var pair in Model.Trash)
-            TrashObjects[pair.Key] = SpawnTrash(pair.Key, pair.Value);
+        {
+            GameObject trash = SpawnTrash(pair.Key, pair.Value);
+            TrashObjects[pair.Key] = trash;
+
+            if (level.showCategoryIcons)
+                SpawnCategoryIcon(trash, pair.Key, pair.Value);
+        }
 
         PlayerObject = Spawn(playerPrefab, PrimitiveType.Capsule, Model.PlayerStart,
                              0.5f, Vector3.one * 0.5f, new Color(0.3f, 0.5f, 0.9f), "Player");
@@ -125,6 +140,43 @@ public partial class LevelLoader : MonoBehaviour
             env.transform.localPosition = Vector3.zero;
             env.name = "Environment";
         }
+
+        // Dekorasi yang ditata langsung di Scene: nyalakan milik level ini, matikan sisanya.
+        SyncSceneEnvironments();
+    }
+
+    // ---------------- Dekorasi yang ditata di Scene ----------------
+    //
+    // Dekorasi di Scene TIDAK dihapus saat ganti level, karena bukan bagian Board.
+    // Jadi caranya bukan menghapus, tapi menyalakan dan mematikan. Ibaratnya lampu
+    // panggung: semua set sudah berdiri, yang disorot hanya set adegan yang sedang main.
+    public void SyncSceneEnvironments()
+    {
+        LevelEnvironment[] envs = FindObjectsByType<LevelEnvironment>(
+            FindObjectsInactive.Include, FindObjectsSortMode.None);
+
+        bool sceneEnvFound = false;
+
+        foreach (LevelEnvironment env in envs)
+        {
+            if (env.level == null)
+            {
+                Debug.LogWarning($"LevelLoader: dekorasi '{env.name}' belum diisi kolom Level-nya, " +
+                                 "jadi dibiarkan apa adanya.", env);
+                continue;
+            }
+
+            bool on = env.level == level;
+            if (on) sceneEnvFound = true;
+            if (env.gameObject.activeSelf != on) env.gameObject.SetActive(on);
+        }
+
+        // Dua sumber dekorasi untuk level yang sama hampir pasti tidak disengaja:
+        // hasilnya dua set dekorasi bertumpuk di tempat yang sama.
+        if (sceneEnvFound && level != null && level.environmentPrefab != null)
+            Debug.LogWarning($"LevelLoader: level '{level.name}' punya dekorasi di Scene DAN " +
+                             "Environment Prefab di LevelData. Keduanya akan muncul bertumpuk. " +
+                             "Pakai salah satu saja.", this);
     }
 
     // Mengubah koordinat grid (x, y) menjadi posisi dunia 3D (x, 0, z).
@@ -179,7 +231,78 @@ public partial class LevelLoader : MonoBehaviour
                 break;
         }
 
-        return Spawn(prefab, shape, p, lift, scale, item.fallbackColor, item.displayName);
+        GameObject go = Spawn(prefab, shape, p, lift, scale, item.fallbackColor, item.displayName);
+
+        // Greybox sudah diangkat sendiri di atas. Model asli diangkat menurut datanya,
+        // karena pivot-nya sengaja dibiarkan di tengah supaya pas saat dipegang.
+        if (prefab != null)
+            go.transform.position += Vector3.up * item.floorLift * cellSize;
+
+        return go;
+    }
+
+    // ---------------- Ikon kategori ----------------
+    //
+    // Warnanya diambil dari ATURAN WILAYAH, bukan dari data sampahnya. Jadi botol yang
+    // sama bisa berikon kuning di paket Indonesia dan berwarna lain di paket Taiwan,
+    // sama seperti cara PlayerController menilai benar atau salah.
+    private void SpawnCategoryIcon(GameObject trash, Vector2Int p, WasteItemData item)
+    {
+        if (rules == null) return;   // tanpa aturan wilayah, kategorinya tidak diketahui
+
+        WasteCategoryData cat = rules.CategoryOf(item);
+        if (cat == null)
+        {
+            Debug.LogWarning($"LevelLoader: '{item.displayName}' tidak punya kategori di aturan " +
+                             $"'{rules.regionName}', jadi tidak diberi ikon.", trash);
+            return;
+        }
+
+        // Urutan: gambar bendanya -> simbol kategorinya -> lingkaran polos.
+        Sprite sprite = item.icon != null ? item.icon
+                      : cat.icon != null ? cat.icon
+                      : FallbackIcon();
+
+        var go = new GameObject($"Ikon {cat.displayName} ({p.x},{p.y})");
+        go.transform.SetParent(boardRoot, false);
+        go.transform.position = GridToWorld(p) + Vector3.up * trashIconHeight * cellSize;
+
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = sprite;
+        sr.color = cat.color;
+
+        // Diskala supaya sisi terpanjang gambar = trashIconSize, berapa pun resolusinya.
+        Vector3 size = sprite.bounds.size;
+        float longest = Mathf.Max(size.x, size.y);
+        if (longest > 0f) go.transform.localScale = Vector3.one * (trashIconSize * cellSize / longest);
+
+        var icon = go.AddComponent<WorldIcon>();
+        icon.showWhileActive = trash;
+    }
+
+    // Lingkaran putih yang dibuat lewat kode, supaya ikon tetap tampil
+    // walaupun belum ada gambar ikon sama sekali.
+    private static Sprite FallbackIcon()
+    {
+        if (fallbackIcon != null) return fallbackIcon;
+
+        const int n = 64;
+        var tex = new Texture2D(n, n, TextureFormat.RGBA32, false);
+        float r = n * 0.5f;
+
+        for (int y = 0; y < n; y++)
+        {
+            for (int x = 0; x < n; x++)
+            {
+                float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(r, r));
+                float a = Mathf.Clamp01(r - 1f - d);   // tepi dihaluskan satu piksel
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+            }
+        }
+        tex.Apply();
+
+        fallbackIcon = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), n);
+        return fallbackIcon;
     }
 
     // Model tong diambil dari KATEGORINYA dulu, supaya tong Organik dan B3 bisa

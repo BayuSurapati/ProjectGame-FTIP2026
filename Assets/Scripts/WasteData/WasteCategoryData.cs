@@ -12,9 +12,14 @@ public class WasteCategoryData : ScriptableObject
     [TextArea(2, 5)]
     public string description;
 
-    [Tooltip("Warna tong. Sampah TIDAK ikut diwarnai menurut kategori, " +
-             "supaya pemain tidak bisa sekadar mencocokkan warna.")]
+    [Tooltip("Warna tong, dan warna ikon petunjuk di atas sampah kalau level menyalakannya. " +
+             "Model sampahnya sendiri TIDAK diwarnai menurut kategori.")]
     public Color color = new Color(0.6f, 0.6f, 0.6f);
+
+    [Tooltip("Simbol kategori, misalnya daun untuk Organik. Dipakai ikon di atas sampah " +
+             "kalau sampah itu tidak punya ikon sendiri. Buat dalam warna PUTIH: warnanya " +
+             "diberikan oleh kolom Color di atas.")]
+    public Sprite icon;
 
     [Tooltip("Model tong khusus kategori ini. Isi supaya tong tiap kategori terlihat " +
              "berbeda. Kalau kosong, dipakai Bin Prefab umum di LevelLoader, dan semua " +
